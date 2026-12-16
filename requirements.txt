@@ -1,5 +1,8 @@
--r requirements.txt
+# PROVE-K8s runtime uses only the Python 3.10+ standard library.
+# Install the optional dependencies below for unit testing and diagram/graph generation:
+
 # Unit and regression test runner
 pytest>=8.0
-# Optional: regenerate architecture diagrams and performance graphs (scripts/generate_visuals.py)
+
+# Regenerate architecture diagrams and performance graphs (scripts/generate_visuals.py)
 Pillow>=10.0
