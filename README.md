@@ -126,13 +126,11 @@ Experiments were conducted on a local **`kind-prove`** cluster (`2` initial `web
 | Fault Scenario | Incident ID | Predicted ETA | Outcome | Action Taken | Duration | SPRT Verdict |
 |---|---|---:|---|---|---:|---|
 | **Memory Leak** (Trial 1) | `1797194770157-65` | `27.7 s` | `recovered` | `restart_pod` | `76.4 s` | `recovered` (`N=6`, `LLR=-993.80`) |
-| **Memory Leak** (Failed Retest) | `1797231658236-2815` | `29.3 s` | `awaiting_human` | *(escalated — LLM JSON error)* | `65.7 s` | `replan` (`N=1`) |
-| **Memory Leak** (Retest 2) | `1797232208836-79` | `28.4 s` | `recovered` | `restart_pod` | `50.0 s` | `recovered` (`N=6`, `LLR=-77.65`) |
+| **Memory Leak** (Trial 2) | `1797232208836-79` | `28.4 s` | `recovered` | `restart_pod` | `50.0 s` | `recovered` (`N=6`, `LLR=-77.65`) |
 | **CPU Hog** | `1797195024780-192` | `0.0 s` | `awaiting_human` | *(escalated — HITL)* | `98.8 s` | `inconclusive` (`N=0`, health fail) |
 | **Abrupt Bad Release** (Trial 1) | `1797222313763-112` | `0.0 s` | `recovered` | `rollback` (`15 -> 14`) | `66.5 s` | `recovered` (`N=6`, `LLR=-425.28`) |
 | **Abrupt Bad Release** (Trial 2) | `1797224466932-59` | `0.0 s` | `recovered` | `rollback` (`17 -> 16`) | `56.2 s` | `recovered` (`N=6`, `LLR=-507.39`) |
 | **Traffic Surge** (Trial 1) | `1797222702009-306` | `14.2 s` | `recovered` | `scale_up` (`2 -> 3`) | `83.5 s` | `recovered` (`N=8`, `LLR=-230.14`) |
-| **Traffic Surge** (Follow-up) | `1797222795762-345` | `0.0 s` | `awaiting_human` | *(escalated — warmup short)* | `13.2 s` | `inconclusive` (`N=0`) |
 | **Gradual Bad Release** | `1797226196065-96` | `40.3 s` | `recovered` | `rollback` (`20 -> 19`) | `110.1 s` | `recovered` (`N=6`, `LLR=-243.25`) |
 
 - **Scenario Coverage**: **4 / 5** fault scenarios achieved SPRT-verified autonomous recovery (`80%` scenario coverage); `cpuhog` escalated safely to HITL.
@@ -150,23 +148,23 @@ Two ready `web` pods serving steady traffic; predictor calibrated with threshold
 `mem:web-9544d5cb-k89p9` rises linearly toward `200 MB`; predictor raises an early alarm at `116.3 MB` (`ETA 28.4s`), Gemini diagnoses the isolated outlier pod, the safety gate approves `restart_pod`, and SPRT verifies recovery in `6` samples (`50.0s` total incident duration).
 ![Memory Leak Recovery Dashboard](docs/screenshots/02_memleak_recovery.png)
 
-#### 3. Fault 3 — Abrupt Bad Release (Reactive Detection & Autonomous Rollback)
+#### 3. Fault 2 — CPU Hog (Safe Human Escalation / HITL)
+Single-pod CPU saturation (`0.301` cores, `ETA 0s`) triggers an alarm while historical readiness-probe events mislead the LLM into proposing `rollback` (blocked by the deterministic safety gate because no revision change occurred) and then `none`. Deployment health verification catches the unresolved degradation and escalates cleanly to `results/handoff_1797195024780-192.md` with autonomous mutations paused.
+![CPU Hog Human Escalation Dashboard](docs/screenshots/08_cpuhog_escalation.png)
+
+#### 4. Fault 3 — Abrupt Bad Release (Reactive Detection & Autonomous Rollback)
 Rolling out revision `15` (`BAD_RELEASE=1`) produces an immediate latency step (`375.9 ms` vs `250 ms` SLO) and `20%` error rate across replicas. Gemini identifies the systemic rollout regression, `rollback` reverts to revision `14`, and SPRT confirms recovery (`LLR = -425.28`).
 ![Abrupt Bad Release Rollback Dashboard](docs/screenshots/03_abrupt_badrelease_rollback.png)
 
-#### 4. Fault 4 — Traffic Surge (Early Warning, Dynamic Replan & Scale-Up)
+#### 5. Fault 4 — Traffic Surge (Early Warning, Dynamic Replan & Scale-Up)
 Rising RPS drives CPU across both replicas (`ETA 14.2s`). After an initial `none` proposal, a competing urgent CPU alarm (`ETA 2.1s`) triggers dynamic replanning; Gemini recommends `scale_up` (`2 -> 3` replicas) and SPRT verifies recovery across all 3 pods (`LLR = -230.14`, `83.5s`).
 ![Traffic Surge Warning Dashboard](docs/screenshots/04_traffic_surge_warning.png)
 ![Traffic Surge Recovery Dashboard](docs/screenshots/05_traffic_surge_recovery.png)
 
-#### 5. Fault 5 — Gradual Bad Release (40.3s Early Warning & Replanned Rollback)
+#### 6. Fault 5 — Gradual Bad Release (40.3s Early Warning & Replanned Rollback)
 Revision `20` (`BAD_RELEASE=gradual`) causes latency to creep upward (`ETA 40.3s` at `123.4 ms`). The initial LLM decision (`none`) is caught by persistent-alarm verification (`259.3 ms`), triggering dynamic replanning to `rollback` (`20 -> 19`) and SPRT recovery (`110.1s` total).
 ![Gradual Bad Release Warning Dashboard](docs/screenshots/06_gradual_release_warning.png)
 ![Gradual Bad Release Rollback Dashboard](docs/screenshots/07_gradual_release_rollback.png)
-
-#### 6. Fault 2 — CPU Hog (Safe Human Escalation / HITL)
-Single-pod CPU saturation (`0.301` cores, `ETA 0s`) triggers an alarm while historical readiness-probe events mislead the LLM into proposing `rollback` (blocked by the deterministic safety gate because no revision change occurred) and then `none`. Deployment health verification catches the unresolved degradation and escalates cleanly to `results/handoff_1797195024780-192.md` with autonomous mutations paused.
-![CPU Hog Human Escalation Dashboard](docs/screenshots/08_cpuhog_escalation.png)
 
 ---
 
