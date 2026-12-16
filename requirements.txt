@@ -1,0 +1,3 @@
+# PROVE-K8s runtime uses only the Python 3.10+ standard library.
+# No third-party runtime packages are required to run the controller, agent,
+# predictor, BM25 retriever, SPRT verifier, dashboard, or demo Kubernetes app.

@@ -1,0 +1,31 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments & secrets
+.venv/
+venv/
+.env
+*.key
+
+# Runtime controller outputs (keep curated results/<fault>/ and results/summary.csv tracked)
+results/incidents.jsonl
+results/incident_pending.json
+results/human_review.json
+results/handoff_*.md
+results/bench.csv
+results/REPORT.md
+results/verify_report.json
+results/bench_trials/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.bak

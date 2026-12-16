@@ -1,0 +1,5 @@
+-r requirements.txt
+# Unit and regression test runner
+pytest>=8.0
+# Optional: regenerate architecture diagrams and performance graphs (scripts/generate_visuals.py)
+Pillow>=10.0
