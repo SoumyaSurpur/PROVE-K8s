@@ -130,7 +130,7 @@ Experiments were conducted on a local **`kind-prove`** cluster (`2` initial `web
 | **CPU Hog** | `1797195024780-192` | `0.0 s` | `awaiting_human` | *(escalated — HITL)* | `98.8 s` | `inconclusive` (`N=0`, health fail) |
 | **Abrupt Bad Release** (Trial 1) | `1797222313763-112` | `0.0 s` | `recovered` | `rollback` (`15 -> 14`) | `66.5 s` | `recovered` (`N=6`, `LLR=-425.28`) |
 | **Abrupt Bad Release** (Trial 2) | `1797224466932-59` | `0.0 s` | `recovered` | `rollback` (`17 -> 16`) | `56.2 s` | `recovered` (`N=6`, `LLR=-507.39`) |
-| **Traffic Surge** (Trial 1) | `1797222702009-306` | `14.2 s` | `recovered` | `scale_up` (`2 -> 3`) | `83.5 s` | `recovered` (`N=8`, `LLR=-230.14`) |
+| **Traffic Surge** | `1797222702009-306` | `14.2 s` | `recovered` | `scale_up` (`2 -> 3`) | `83.5 s` | `recovered` (`N=8`, `LLR=-230.14`) |
 | **Gradual Bad Release** | `1797226196065-96` | `40.3 s` | `recovered` | `rollback` (`20 -> 19`) | `110.1 s` | `recovered` (`N=6`, `LLR=-243.25`) |
 
 - **Scenario Coverage**: **4 / 5** fault scenarios achieved SPRT-verified autonomous recovery (`80%` scenario coverage); `cpuhog` escalated safely to HITL.
