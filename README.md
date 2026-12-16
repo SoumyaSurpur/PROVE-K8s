@@ -2,11 +2,6 @@
 
 **Agentic Predictive Failure Detection and Verified Proactive Recovery in Kubernetes**
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![Zero Runtime Deps](https://img.shields.io/badge/runtime%20deps-stdlib%20only-brightgreen.svg)](#installation)
-[![Tests](https://img.shields.io/badge/tests-168%20passing-success.svg)](#testing--verification)
-[![Kubernetes](https://img.shields.io/badge/kubernetes-kind%20%7C%20kubectl-326CE5.svg)](#live-kubernetes-quickstart)
-
 PROVE-K8s is a closed-loop, predictive self-healing controller for Kubernetes workloads. Instead of waiting for pods to crash or blindly trusting LLM-generated commands, PROVE-K8s forecasts upcoming SLO/resource breaches using **online OLS + split-conformal prediction**, diagnoses faults with an **LLM agent grounded by BM25 runbook retrieval and bounded read-only tools**, enforces a **deterministic safety gate and server-side dry-run**, and statistically verifies recovery using **Wald's Sequential Probability Ratio Test (SPRT)** — automatically rolling back to a pre-action snapshot and replanning if remediation fails.
 
 > **Core Principle:** *The LLM proposes; the deterministic safety gate and statistical verifier decide.*
