@@ -206,11 +206,11 @@ python run.py bench --provider gemini --model gemini-3.1-flash-lite --base-url h
 
 ## Academic Context & Authors
 
-Developed at **KLE Technological University** — Department of Computer Science and Engineering (Theme 2 | Team 10, Guide: Ms. Umadevi F M):
+Developed at **KLE Technological University** — Department of Computer Science and Artificial Intelligence
 
 - **Ananya Bhat** (`01FE24BCI117`)
 - **Priya Kshirasagar** (`01FE24BCI110`)
 - **B Bhagyashree** (`01FE25BCI107`)
-- **Soumya S** (`01FE24BCI090`)
+- **Soumya S** (`01FE24BCI121`)
 
-See **[releases/README.md](releases/README.md)** for instructions on attaching the original baseline archive (`PROVE-K8s-final-cleaned.zip`) as a GitHub Release asset.
+
