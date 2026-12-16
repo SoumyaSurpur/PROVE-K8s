@@ -1,0 +1,10 @@
+fault,incident_id,role,alarm_eta_s,outcome,action,duration_s,verification_verdict
+memleak,1797194770157-65,fault trial,27.7,recovered,restart_pod,76.4,recovered
+memleak,1797231658236-2815,fault trial,29.3,awaiting_human,,65.7,replan
+memleak,1797232208836-79,fault trial,28.4,recovered,restart_pod,50.0,recovered
+cpuhog,1797195024780-192,fault trial,0,awaiting_human,,98.8,inconclusive
+badrelease,1797222313763-112,fault trial,0,recovered,rollback,66.5,recovered
+badrelease,1797224466932-59,fault trial,0,recovered,rollback,56.2,recovered
+surge,1797222702009-306,fault trial,14.2,recovered,scale_up,83.5,recovered
+surge,1797222795762-345,follow-up,0,awaiting_human,,13.2,inconclusive
+badrelease_gradual,1797226196065-96,fault trial,40.3,recovered,rollback,110.1,recovered
