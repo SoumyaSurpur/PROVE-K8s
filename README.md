@@ -59,8 +59,7 @@ PROVE-K8s/
 ├── docs/                       # Architecture, experiments, diagrams, graphs, screenshots & dev logs
 ├── releases/                   # Release asset instructions for original archival ZIP
 ├── .env.example                # Environment variable template (API key & provider defaults)
-├── requirements.txt            # Runtime dependency note (Python 3.10+ stdlib only)
-└── requirements-dev.txt        # Optional dev dependencies (pytest, Pillow)
+└── requirements.txt        # Optional dev dependencies (pytest, Pillow)
 ```
 
 ---
