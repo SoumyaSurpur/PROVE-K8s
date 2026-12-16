@@ -1,8 +1,12 @@
 """Extract embedded dashboard screenshots from S0_PROVE_K8s.pptx into docs/screenshots/.
 
+Excludes shared slide-master/header images referenced on multiple slides so only
+the per-slide dashboard screenshots are extracted.
+
 Usage:
     python scripts/extract_pptx_assets.py path/to/S0_PROVE_K8s.pptx
 """
+from collections import Counter
 import os
 import sys
 import zipfile
@@ -20,33 +24,41 @@ SLIDE_TO_NAME = {
 }
 
 
+def _slide_media(zf: zipfile.ZipFile, rels_name: str, media_set: set[str]) -> list[str]:
+    rels_xml = zf.read(rels_name).decode("utf-8", errors="ignore")
+    out = []
+    for token in rels_xml.split('Target="')[1:]:
+        target = token.split('"', 1)[0]
+        if "/media/" in target or target.startswith("../media/"):
+            norm = "ppt/" + target.replace("../", "")
+            if norm in media_set:
+                out.append(norm)
+    return out
+
+
 def extract(pptx_path: str, out_dir: str) -> None:
     os.makedirs(out_dir, exist_ok=True)
     with zipfile.ZipFile(pptx_path, "r") as zf:
-        media = sorted(
+        media_set = {
             n for n in zf.namelist()
             if n.startswith("ppt/media/") and n.lower().endswith((".png", ".jpg", ".jpeg"))
-        )
-        # Map slide XML rels to media files when available
+        }
+        all_rels = [n for n in zf.namelist() if n.startswith("ppt/slides/_rels/slide") and n.endswith(".xml.rels")]
+        usage = Counter()
+        for rels_name in all_rels:
+            for m in set(_slide_media(zf, rels_name, media_set)):
+                usage[m] += 1
+
         extracted = 0
         for slide_num, slug in SLIDE_TO_NAME.items():
             rels_name = f"ppt/slides/_rels/slide{slide_num}.xml.rels"
             if rels_name not in zf.namelist():
                 continue
-            rels_xml = zf.read(rels_name).decode("utf-8", errors="ignore")
-            candidates = []
-            for token in rels_xml.split('Target="')[1:]:
-                target = token.split('"', 1)[0]
-                if "/media/" in target or target.startswith("../media/"):
-                    norm = "ppt/" + target.replace("../", "")
-                    if norm in media:
-                        info = zf.getinfo(norm)
-                        candidates.append((info.file_size, norm))
-            if not candidates:
+            unique_media = [m for m in _slide_media(zf, rels_name, media_set) if usage[m] == 1]
+            if not unique_media:
                 continue
-            # Largest non-header image on the slide is the dashboard screenshot
-            candidates.sort(reverse=True)
-            _, chosen = candidates[0]
+            unique_media.sort(key=lambda m: zf.getinfo(m).file_size, reverse=True)
+            chosen = unique_media[0]
             ext = os.path.splitext(chosen)[1].lower()
             dest = os.path.join(out_dir, f"{slug}{ext}")
             with open(dest, "wb") as f:
